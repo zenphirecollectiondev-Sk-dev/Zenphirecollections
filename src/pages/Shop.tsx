@@ -18,6 +18,7 @@ import { imgCard } from "../lib/imgTransform";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { DUR, EASE, EASE_ENTER } from "../lib/motion";
 import { usePageSEO } from "../hooks/usePageSEO";
+import { PRODUCT_CARD_IMAGE_ASPECT } from "../config/productCard";
 
 // Standard order for sorting size labels
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "28", "30", "32", "34", "36", "38", "40", "42"];
@@ -51,7 +52,7 @@ function ProductImage({
   }, [src]);
 
   return (
-    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-neutral-100">
+    <div className={`relative ${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden rounded-md bg-neutral-100`}>
       {/* Skeleton shown until image loads */}
       {imgState === "loading" && (
         <div
@@ -1127,7 +1128,7 @@ export default function Shop() {
                       >
                         {/* Image — large aspect, no border-radius corner clip */}
                         <div className="relative w-full overflow-hidden rounded-lg bg-neutral-100">
-                          <div className="aspect-[3/4] w-full">
+                          <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden`}>
                             <ProductImage
                               src={imgCard(product.coverImageUrl)}
                               hoverSrc={product.hoverImageUrl ? imgCard(product.hoverImageUrl) : null}
@@ -1178,7 +1179,7 @@ export default function Shop() {
                       >
                         {/* List Image — tall/large, fills the card top */}
                         <div className="relative w-full overflow-hidden bg-neutral-100">
-                          <div className="aspect-[3/4] sm:aspect-[4/5] w-full">
+                          <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden`}>
                             <ProductImage
                               src={imgCard(product.coverImageUrl)}
                               hoverSrc={product.hoverImageUrl ? imgCard(product.hoverImageUrl) : null}

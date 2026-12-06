@@ -5,6 +5,7 @@ import { getActiveProducts, getCategories } from '../lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DUR, EASE, EASE_ENTER } from '../lib/motion';
 import { dataCache } from '../lib/dataCache';
+import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -332,7 +333,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                         className="group w-full flex items-center gap-3.5 p-2.5 sm:p-3 rounded-xl text-left bg-white hover:bg-neutral-50/90 border border-neutral-150 hover:border-neutral-250 transition-all duration-150 ease-[cubic-bezier(0.4,0,0.2,1)]"
                       >
                         {/* Product image thumbnail */}
-                        <div className="flex-shrink-0 w-12 h-16 overflow-hidden rounded-md border border-neutral-200/90 bg-neutral-50">
+                        <div className={`flex-shrink-0 w-12 ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md border border-neutral-200/90 bg-neutral-50`}>
                           {product.product_images?.[0]?.url ? (
                             <img
                               src={product.product_images[0].url}

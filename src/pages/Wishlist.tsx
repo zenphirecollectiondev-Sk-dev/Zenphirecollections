@@ -6,6 +6,7 @@ import { getProductsByIds } from '../lib/supabase';
 import { imgCard } from '../lib/imgTransform';
 import { motion, AnimatePresence } from 'framer-motion';
 import { EASE } from '../lib/motion';
+import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
 
 export default function Wishlist() {
   const { productIds, toggleWishlist } = useWishlistStore();
@@ -43,7 +44,7 @@ export default function Wishlist() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 md:gap-8">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="animate-pulse bg-bg-subtle border border-border overflow-hidden">
-              <div className="aspect-[3/4] w-full bg-black/5 mb-3" />
+              <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden bg-black/5 mb-3`} />
               <div className="p-3 space-y-2">
                 <div className="h-2 w-10 bg-black/10" />
                 <div className="h-3 w-3/4 bg-black/10" />
@@ -94,7 +95,7 @@ export default function Wishlist() {
                 exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.2, ease: EASE } }}
                 className="group product-card block bg-bg-subtle border border-border overflow-hidden"
               >
-                <div className="aspect-[3/4] w-full bg-bg-subtle overflow-hidden relative">
+                <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
                   <Link to={`/product/${product.slug}`}>
                     {product.product_images?.[0]?.url ? (
                       <img

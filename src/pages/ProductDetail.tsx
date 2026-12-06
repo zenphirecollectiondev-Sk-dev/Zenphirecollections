@@ -11,6 +11,7 @@ import { dataCache } from '../lib/dataCache';
 import { imgHero, imgCard, imgThumb } from '../lib/imgTransform';
 import DOMPurify from 'dompurify';
 import { usePageSEO } from '../hooks/usePageSEO';
+import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
 
 export default function ProductDetail() {
   const { toggleWishlist, isWishlisted } = useWishlistStore();
@@ -706,7 +707,7 @@ export default function ProductDetail() {
                 onClick={() => { setSelectedSize(''); setActiveImageIdx(0); }}
                 className="group product-card block bg-[#FAFAFA] border border-border/60 overflow-hidden"
               >
-                <div className="aspect-[3/4] w-full overflow-hidden relative">
+                <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden relative`}>
                   {rec.product_images?.[0]?.url ? (
                     <img
                       src={imgCard(rec.product_images[0].url)}

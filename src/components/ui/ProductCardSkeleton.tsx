@@ -5,6 +5,8 @@
  * the real product card, so there is zero layout shift when data arrives.
  */
 
+import { PRODUCT_CARD_IMAGE_ASPECT } from "../../config/productCard";
+
 interface Props {
   count?: number;
   viewMode?: "grid" | "list";
@@ -21,7 +23,7 @@ export function ProductCardSkeleton({ count = 1, viewMode = "grid" }: Props) {
             aria-hidden="true"
           >
             {/* Tall image placeholder */}
-            <div className="relative aspect-[3/4] sm:aspect-[4/5] w-full bg-neutral-100" />
+            <div className={`relative ${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden bg-neutral-100`} />
             {/* Content placeholders below image */}
             <div className="px-4 pt-3.5 pb-4 space-y-2">
               <div className="h-4 w-3/4 bg-neutral-200 rounded" />
@@ -42,8 +44,8 @@ export function ProductCardSkeleton({ count = 1, viewMode = "grid" }: Props) {
     <>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="animate-pulse flex flex-col w-full min-w-0" aria-hidden="true">
-          {/* Image placeholder — matches aspect-[3/4] of real card */}
-          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-neutral-100" />
+          {/* Image placeholder — matches PRODUCT_CARD_IMAGE_ASPECT of real card */}
+          <div className={`relative ${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden rounded-lg bg-neutral-100`} />
           {/* Text placeholders matching card pt-3.5 text block */}
           <div className="pt-3.5 space-y-2 w-full min-w-0">
             <div className="h-4 w-3/4 bg-neutral-200 rounded" />

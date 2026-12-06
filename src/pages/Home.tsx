@@ -13,6 +13,7 @@ import {
   HERO_SLIDE_COPY,
 } from '../lib/heroSlides';
 import { useHeroPreload } from '../hooks/useHeroPreload';
+import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
 
 export default function Home() {
   usePageSEO({
@@ -445,7 +446,7 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {Array.from({ length: 8 }).map((_, index) => (
               <div key={index} className="bg-bg-subtle border border-border overflow-hidden animate-pulse">
-                <div className="aspect-[3/4] w-full bg-black/5" />
+                <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden bg-black/5`} />
                 <div className="p-3.5 space-y-2">
                   <div className="h-2.5 w-16 bg-black/10" />
                   <div className="h-3 w-3/4 bg-black/10" />
@@ -466,7 +467,7 @@ export default function Home() {
                 to={`/product/${product.slug}`}
                 className="group product-card block bg-bg-subtle border border-border overflow-hidden"
               >
-                <div className="aspect-[3/4] w-full bg-bg-subtle overflow-hidden relative">
+                <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
                   {product.product_images?.[0]?.url ? (
                     <img
                       src={imgCard(product.product_images[0].url)}
@@ -586,7 +587,7 @@ export default function Home() {
                   to={`/product/${product.slug}`}
                   className="group product-card block w-full bg-bg-subtle border border-border overflow-hidden"
                 >
-                  <div className="aspect-[3/4] w-full bg-bg-subtle overflow-hidden relative">
+                  <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
                     {product.product_images?.[0]?.url ? (
                       <img
                         src={imgCard(product.product_images[0].url)}
@@ -630,7 +631,7 @@ export default function Home() {
                     to={`/product/${product.slug}`}
                     className="group product-card flex-shrink-0 w-64 md:w-80 snap-start block bg-bg-subtle border border-border overflow-hidden"
                   >
-                    <div className="aspect-[3/4] w-full bg-bg-subtle overflow-hidden relative">
+                    <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
                       {product.product_images?.[0]?.url ? (
                         <img
                           src={imgCard(product.product_images[0].url)}
