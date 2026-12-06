@@ -18,7 +18,7 @@ import { imgCard } from "../lib/imgTransform";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { DUR, EASE, EASE_ENTER } from "../lib/motion";
 import { usePageSEO } from "../hooks/usePageSEO";
-import { PRODUCT_CARD_IMAGE_ASPECT } from "../config/productCard";
+import { PRODUCT_CARD_IMAGE_ASPECT, PRODUCT_CARD_BLUR_BG } from "../config/productCard";
 
 // Standard order for sorting size labels
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "28", "30", "32", "34", "36", "38", "40", "42"];
@@ -31,7 +31,7 @@ function ProductImage({
   src,
   hoverSrc,
   alt,
-  lazy,
+  lazy: _lazy,
   priority,
 }: {
   src: string | null;
@@ -52,7 +52,7 @@ function ProductImage({
   }, [src]);
 
   return (
-    <div className={`relative ${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden rounded-md bg-neutral-100`}>
+    <div className={`relative w-full ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md bg-neutral-50`}>
       {/* Skeleton shown until image loads */}
       {imgState === "loading" && (
         <div
@@ -103,36 +103,62 @@ function ProductImage({
         </div>
       )}
 
-      {/* Primary Image */}
+      {/* Primary Image (soft ambient backdrop + curved uncropped foreground) */}
       {src && (
-        <img
-          ref={imgRef}
-          src={src}
-          alt={alt}
-          loading={lazy ? "lazy" : "eager"}
-          decoding="async"
-          width={600}
-          height={800}
-          {...(priority ? { fetchPriority: "high" as any } : {})}
-          onLoad={() => setImgState("loaded")}
-          onError={() => setImgState("error")}
-          className={`card-img absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105 ${
-            imgState === "loaded" ? "opacity-100" : "opacity-0"
-          } ${hoverSrc ? "[@media(hover:hover)]:group-hover:opacity-0" : ""}`}
-        />
+        <>
+          <img
+            src={src}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 h-full w-full object-cover scale-125 blur-3xl brightness-110 saturate-[1.1] pointer-events-none transition-opacity duration-500 ease-out ${
+              imgState === "loaded" ? "opacity-25" : "opacity-0"
+            } ${hoverSrc ? "[@media(hover:hover)]:group-hover:opacity-0" : ""}`}
+          />
+          <div className="absolute inset-0 z-10 h-full w-full p-[3.5%] flex items-center justify-center">
+            <img
+              ref={imgRef}
+              src={src}
+              alt={alt}
+              loading="lazy"
+              decoding="async"
+              width={600}
+              height={800}
+              {...(priority ? { fetchPriority: "high" as any } : {})}
+              onLoad={() => setImgState("loaded")}
+              onError={() => setImgState("error")}
+              className={`relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md transition-all duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105 ${
+                imgState === "loaded" ? "opacity-100" : "opacity-0"
+              } ${hoverSrc ? "[@media(hover:hover)]:group-hover:opacity-0" : ""}`}
+            />
+          </div>
+        </>
       )}
 
       {/* Secondary Hover Image (Fashion Lookbook Angle) */}
       {hoverSrc && (
-        <img
-          src={hoverSrc}
-          alt={`${alt} alternate angle`}
-          loading="lazy"
-          decoding="async"
-          width={600}
-          height={800}
-          className="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-500 ease-out [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:scale-105 pointer-events-none"
-        />
+        <>
+          <img
+            src={hoverSrc}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className={`${PRODUCT_CARD_BLUR_BG} opacity-0 transition-opacity duration-500 ease-out [@media(hover:hover)]:group-hover:opacity-25`}
+          />
+          <div className="absolute inset-0 z-10 h-full w-full p-[3.5%] flex items-center justify-center pointer-events-none">
+            <img
+              src={hoverSrc}
+              alt={`${alt} alternate angle`}
+              loading="lazy"
+              decoding="async"
+              width={600}
+              height={800}
+              className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md opacity-0 transition-all duration-500 ease-out [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:scale-105 pointer-events-none"
+            />
+          </div>
+        </>
       )}
     </div>
   );
@@ -1140,7 +1166,7 @@ export default function Shop() {
 
                           {/* Sold-out badge */}
                           {!product.inStock && (
-                            <div className="absolute top-3 left-3 bg-[#00221A] text-white text-[10px] uppercase font-semibold tracking-wider px-2.5 py-1 rounded-sm shadow-xs z-10">
+                            <div className="absolute top-3 left-3 bg-[#00221A] text-white text-[10px] uppercase font-semibold tracking-wider px-2.5 py-1 rounded-sm shadow-xs z-20">
                               Sold Out
                             </div>
                           )}
@@ -1153,7 +1179,7 @@ export default function Shop() {
                               handleWishlist(product.id);
                             }}
                             aria-label={isWishlisted(product.id) ? "Remove from wishlist" : "Add to wishlist"}
-                            className={`wishlist-btn absolute top-3 right-3 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-white/90 backdrop-blur-sm border border-border/50 rounded-full z-10 shadow-sm hover:bg-white active:scale-95 transition-all cursor-pointer ${heartId === product.id ? "anim-heart-pop" : ""}`}
+                            className={`wishlist-btn absolute top-3 right-3 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-white/90 backdrop-blur-sm border border-border/50 rounded-full z-20 shadow-sm hover:bg-white active:scale-95 transition-all cursor-pointer ${heartId === product.id ? "anim-heart-pop" : ""}`}
                           >
                             <Heart
                               size={15}
@@ -1191,7 +1217,7 @@ export default function Shop() {
 
                           {/* Sold Out badge */}
                           {!product.inStock && (
-                            <div className="absolute top-3 left-3 bg-[#00221A] text-white text-[10px] uppercase font-semibold tracking-wider px-2.5 py-1 rounded-sm shadow-xs z-10">
+                            <div className="absolute top-3 left-3 bg-[#00221A] text-white text-[10px] uppercase font-semibold tracking-wider px-2.5 py-1 rounded-sm shadow-xs z-20">
                               Sold Out
                             </div>
                           )}
@@ -1204,7 +1230,7 @@ export default function Shop() {
                               handleWishlist(product.id);
                             }}
                             aria-label={isWishlisted(product.id) ? "Remove from wishlist" : "Add to wishlist"}
-                            className={`wishlist-btn absolute top-3 right-3 w-9 h-9 flex items-center justify-center bg-white/90 backdrop-blur-sm border border-border/60 rounded-full z-10 shadow-sm hover:bg-white active:scale-95 transition-all cursor-pointer ${heartId === product.id ? "anim-heart-pop" : ""}`}
+                            className={`wishlist-btn absolute top-3 right-3 w-9 h-9 flex items-center justify-center bg-white/90 backdrop-blur-sm border border-border/60 rounded-full z-20 shadow-sm hover:bg-white active:scale-95 transition-all cursor-pointer ${heartId === product.id ? "anim-heart-pop" : ""}`}
                           >
                             <Heart
                               size={15}

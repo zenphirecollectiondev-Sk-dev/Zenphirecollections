@@ -6,7 +6,7 @@ import { getProductsByIds } from '../lib/supabase';
 import { imgCard } from '../lib/imgTransform';
 import { motion, AnimatePresence } from 'framer-motion';
 import { EASE } from '../lib/motion';
-import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
+import { PRODUCT_CARD_IMAGE_ASPECT, PRODUCT_CARD_BLUR_BG } from '../config/productCard';
 
 export default function Wishlist() {
   const { productIds, toggleWishlist } = useWishlistStore();
@@ -95,27 +95,39 @@ export default function Wishlist() {
                 exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.2, ease: EASE } }}
                 className="group product-card block bg-bg-subtle border border-border overflow-hidden"
               >
-                <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
-                  <Link to={`/product/${product.slug}`}>
+                <div className={`relative w-full ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md bg-neutral-50`}>
+                  <Link to={`/product/${product.slug}`} className="block h-full w-full">
                     {product.product_images?.[0]?.url ? (
-                      <img
-                        src={imgCard(product.product_images[0].url)}
-                        alt={product.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="card-img w-full h-full object-cover object-top block relative z-10"
-                      />
+                      <>
+                        <img
+                          src={imgCard(product.product_images[0].url)}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                          className={PRODUCT_CARD_BLUR_BG}
+                        />
+                        <div className="relative z-10 h-full w-full p-[3.5%] flex items-center justify-center">
+                          <img
+                            src={imgCard(product.product_images[0].url)}
+                            alt={product.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-105"
+                          />
+                        </div>
+                      </>
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-bg-subtle">
+                      <div className="w-full h-full flex items-center justify-center bg-neutral-100">
                         <Image size={24} className="text-text-secondary/20" />
                       </div>
                     )}
                   </Link>
-                  <div className="gold-accent-line" />
+                  <div className="gold-accent-line z-20" />
                   <button
                     onClick={() => toggleWishlist(product.id)}
                     aria-label="Remove from wishlist"
-                    className="wishlist-btn absolute top-2.5 right-2.5 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-white/90 text-sale border border-border/60 rounded-full shadow-xs"
+                    className="wishlist-btn absolute top-2.5 right-2.5 z-20 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-white/90 text-sale border border-border/60 rounded-full shadow-xs"
                   >
                     <Trash2 size={15} className="stroke-[1.5]" />
                   </button>

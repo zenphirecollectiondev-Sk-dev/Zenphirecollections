@@ -13,7 +13,7 @@ import {
   HERO_SLIDE_COPY,
 } from '../lib/heroSlides';
 import { useHeroPreload } from '../hooks/useHeroPreload';
-import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
+import { PRODUCT_CARD_IMAGE_ASPECT, PRODUCT_CARD_BLUR_BG } from '../config/productCard';
 
 export default function Home() {
   usePageSEO({
@@ -467,24 +467,36 @@ export default function Home() {
                 to={`/product/${product.slug}`}
                 className="group product-card block bg-bg-subtle border border-border overflow-hidden"
               >
-                <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
+                <div className={`relative w-full ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md bg-neutral-50`}>
                   {product.product_images?.[0]?.url ? (
-                    <img
-                      src={imgCard(product.product_images[0].url)}
-                      alt={product.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="card-img w-full h-full object-cover object-top group-hover:scale-105"
-                    />
+                    <>
+                      <img
+                        src={imgCard(product.product_images[0].url)}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        className={PRODUCT_CARD_BLUR_BG}
+                      />
+                      <div className="relative z-10 h-full w-full p-[3.5%] flex items-center justify-center">
+                        <img
+                          src={imgCard(product.product_images[0].url)}
+                          alt={product.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-105"
+                        />
+                      </div>
+                    </>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-bg-subtle">
+                    <div className="w-full h-full flex items-center justify-center bg-neutral-100">
                       <Image size={24} className="text-text-secondary/20" />
                     </div>
                   )}
                   <button
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleWishlist(product.id); }}
                     aria-label="Toggle Wishlist"
-                    className={`wishlist-btn absolute top-3 right-3 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-bg/90 border border-border/80 rounded-full shadow-xs z-10 transition-transform ${heartId === product.id ? 'anim-heart-pop' : ''}`}
+                    className={`wishlist-btn absolute top-3 right-3 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-bg/90 border border-border/80 rounded-full shadow-xs z-20 transition-transform ${heartId === product.id ? 'anim-heart-pop' : ''}`}
                   >
                     <Heart size={14} className={isWishlisted(product.id) ? 'fill-sale stroke-sale' : 'stroke-text-primary'} />
                   </button>
@@ -587,25 +599,37 @@ export default function Home() {
                   to={`/product/${product.slug}`}
                   className="group product-card block w-full bg-bg-subtle border border-border overflow-hidden"
                 >
-                  <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
+                  <div className={`relative w-full ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md bg-neutral-50`}>
                     {product.product_images?.[0]?.url ? (
-                      <img
-                        src={imgCard(product.product_images[0].url)}
-                        alt={product.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="card-img w-full h-full object-cover object-top block relative z-10 group-hover:scale-105"
-                      />
+                      <>
+                        <img
+                          src={imgCard(product.product_images[0].url)}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                          className={PRODUCT_CARD_BLUR_BG}
+                        />
+                        <div className="relative z-10 h-full w-full p-[3.5%] flex items-center justify-center">
+                          <img
+                            src={imgCard(product.product_images[0].url)}
+                            alt={product.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-105"
+                          />
+                        </div>
+                      </>
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-bg-subtle">
+                      <div className="w-full h-full flex items-center justify-center bg-neutral-100">
                         <Image size={20} className="text-text-secondary/20" />
                       </div>
                     )}
-                    <div className="gold-accent-line" />
+                    <div className="gold-accent-line z-20" />
                     <button
                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleWishlist(product.id); }}
                       aria-label="Toggle Wishlist"
-                      className={`wishlist-btn absolute top-2.5 right-2.5 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-white/90 border border-border/60 rounded-full z-10 shadow-xs transition-transform ${heartId === product.id ? 'anim-heart-pop' : ''}`}
+                      className={`wishlist-btn absolute top-2.5 right-2.5 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-white/90 border border-border/60 rounded-full z-20 shadow-xs transition-transform ${heartId === product.id ? 'anim-heart-pop' : ''}`}
                     >
                       <Heart size={14} className={isWishlisted(product.id) ? 'fill-sale stroke-sale' : 'stroke-text-primary'} />
                     </button>
@@ -631,25 +655,37 @@ export default function Home() {
                     to={`/product/${product.slug}`}
                     className="group product-card flex-shrink-0 w-64 md:w-80 snap-start block bg-bg-subtle border border-border overflow-hidden"
                   >
-                    <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full bg-bg-subtle overflow-hidden relative`}>
+                    <div className={`relative w-full ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md bg-neutral-50`}>
                       {product.product_images?.[0]?.url ? (
-                        <img
-                          src={imgCard(product.product_images[0].url)}
-                          alt={product.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="card-img w-full h-full object-cover object-top block relative z-10 group-hover:scale-105"
-                        />
+                        <>
+                          <img
+                            src={imgCard(product.product_images[0].url)}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            decoding="async"
+                            className={PRODUCT_CARD_BLUR_BG}
+                          />
+                          <div className="relative z-10 h-full w-full p-[3.5%] flex items-center justify-center">
+                            <img
+                              src={imgCard(product.product_images[0].url)}
+                              alt={product.name}
+                              loading="lazy"
+                              decoding="async"
+                              className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:scale-105"
+                            />
+                          </div>
+                        </>
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-bg-subtle">
+                        <div className="w-full h-full flex items-center justify-center bg-neutral-100">
                           <Image size={20} className="text-text-secondary/20" />
                         </div>
                       )}
-                      <div className="gold-accent-line" />
+                      <div className="gold-accent-line z-20" />
                       <button
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleWishlist(product.id); }}
                         aria-label="Toggle Wishlist"
-                        className={`wishlist-btn absolute top-2.5 right-2.5 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-white/90 border border-border/60 rounded-full z-10 shadow-xs ${heartId === product.id ? 'anim-heart-pop' : ''}`}
+                        className={`wishlist-btn absolute top-2.5 right-2.5 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 bg-white/90 border border-border/60 rounded-full z-20 shadow-xs ${heartId === product.id ? 'anim-heart-pop' : ''}`}
                       >
                         <Heart size={14} className={isWishlisted(product.id) ? 'fill-sale stroke-sale' : 'stroke-text-primary'} />
                       </button>

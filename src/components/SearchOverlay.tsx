@@ -5,7 +5,7 @@ import { getActiveProducts, getCategories } from '../lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DUR, EASE, EASE_ENTER } from '../lib/motion';
 import { dataCache } from '../lib/dataCache';
-import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
+import { PRODUCT_CARD_IMAGE_ASPECT, PRODUCT_CARD_BLUR_BG } from '../config/productCard';
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -333,13 +333,25 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                         className="group w-full flex items-center gap-3.5 p-2.5 sm:p-3 rounded-xl text-left bg-white hover:bg-neutral-50/90 border border-neutral-150 hover:border-neutral-250 transition-all duration-150 ease-[cubic-bezier(0.4,0,0.2,1)]"
                       >
                         {/* Product image thumbnail */}
-                        <div className={`flex-shrink-0 w-12 ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md border border-neutral-200/90 bg-neutral-50`}>
+                        <div className={`relative flex-shrink-0 w-12 ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md border border-neutral-200/90 bg-neutral-50`}>
                           {product.product_images?.[0]?.url ? (
-                            <img
-                              src={product.product_images[0].url}
-                              alt={product.name}
-                              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
-                            />
+                            <>
+                              <img
+                                src={product.product_images[0].url}
+                                alt=""
+                                aria-hidden="true"
+                                loading="lazy"
+                                className={PRODUCT_CARD_BLUR_BG}
+                              />
+                              <div className="relative z-10 h-full w-full p-[3.5%] flex items-center justify-center">
+                                <img
+                                  src={product.product_images[0].url}
+                                  alt={product.name}
+                                  loading="lazy"
+                                  className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-sm [@media(hover:hover)]:group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                                />
+                              </div>
+                            </>
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-neutral-300">
                               <Image size={15} />

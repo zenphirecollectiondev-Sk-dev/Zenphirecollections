@@ -11,7 +11,7 @@ import { dataCache } from '../lib/dataCache';
 import { imgHero, imgCard, imgThumb } from '../lib/imgTransform';
 import DOMPurify from 'dompurify';
 import { usePageSEO } from '../hooks/usePageSEO';
-import { PRODUCT_CARD_IMAGE_ASPECT } from '../config/productCard';
+import { PRODUCT_CARD_IMAGE_ASPECT, PRODUCT_CARD_BLUR_BG } from '../config/productCard';
 
 export default function ProductDetail() {
   const { toggleWishlist, isWishlisted } = useWishlistStore();
@@ -302,7 +302,7 @@ export default function ProductDetail() {
             <div className="w-full aspect-[3/4] bg-bg-subtle border border-border animate-pulse" />
             <div className="flex gap-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="w-[68px] aspect-[2/3] bg-bg-subtle border border-border animate-pulse flex-shrink-0" />
+                <div key={i} className="w-16 sm:w-20 aspect-[3/4] rounded-md bg-bg-subtle border border-border animate-pulse flex-shrink-0" />
               ))}
             </div>
           </div>
@@ -451,31 +451,43 @@ export default function ProductDetail() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 pb-14 items-start">
 
         {/* LEFT: Image Gallery (Sticky on desktop, constrained max-height) */}
-        <div className="lg:col-span-7 xl:col-span-7 lg:sticky lg:top-24 space-y-3.5">
+        <div className="lg:col-span-7 xl:col-span-7 lg:sticky lg:top-24 space-y-3.5 min-w-0">
           {/* Main image container with in-page navigation and touch swipe */}
           <div
-            className="w-full aspect-[3/4] max-h-[75vh] bg-[#FBFBFB] border border-border/70 rounded-md overflow-hidden relative group flex items-center justify-center select-none shadow-xs"
+            className="w-full aspect-[3/4] max-h-[80vh] bg-neutral-50 border border-border/70 rounded-md overflow-hidden relative group flex items-center justify-center select-none shadow-xs"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
             {product.product_images[activeImageIdx]?.url ? (
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={product.product_images[activeImageIdx]?.url || activeImageIdx}
+              <>
+                <img
                   src={imgHero(product.product_images[activeImageIdx].url)}
-                  alt={product.name}
-                  fetchPriority="high"
-                  loading="eager"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
                   decoding="async"
-                  initial={{ opacity: 0.6, scale: 0.99 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.6 }}
-                  transition={{ duration: 0.2, ease: EASE }}
-                  className="w-full h-full object-cover object-top block"
+                  className={PRODUCT_CARD_BLUR_BG}
                 />
-              </AnimatePresence>
+                <div className="absolute inset-0 z-10 p-2 sm:p-3 flex items-center justify-center">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={product.product_images[activeImageIdx]?.url || activeImageIdx}
+                      src={imgHero(product.product_images[activeImageIdx].url)}
+                      alt={product.name}
+                      fetchPriority="high"
+                      loading="eager"
+                      decoding="async"
+                      initial={{ opacity: 0.6, scale: 0.99 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0.6 }}
+                      transition={{ duration: 0.2, ease: EASE }}
+                      className="max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md block"
+                    />
+                  </AnimatePresence>
+                </div>
+              </>
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-bg-subtle">
+              <div className="w-full h-full flex items-center justify-center bg-neutral-100">
                 <Image size={36} className="text-text-secondary/20" />
               </div>
             )}
@@ -487,7 +499,7 @@ export default function ProductDetail() {
                   type="button"
                   onClick={handlePrevImage}
                   aria-label="Previous image"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-text-primary border border-border/60 shadow-sm flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-105 cursor-pointer"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-text-primary border border-border/60 shadow-sm flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-105 cursor-pointer"
                 >
                   <ChevronLeft size={16} />
                 </button>
@@ -495,7 +507,7 @@ export default function ProductDetail() {
                   type="button"
                   onClick={handleNextImage}
                   aria-label="Next image"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-text-primary border border-border/60 shadow-sm flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-105 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-text-primary border border-border/60 shadow-sm flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-105 cursor-pointer"
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -509,7 +521,7 @@ export default function ProductDetail() {
                 handleWishlistToggle();
               }}
               aria-label="Toggle Wishlist"
-              className={`absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white backdrop-blur-md border border-border/60 shadow-sm flex items-center justify-center transition-all hover:scale-105 cursor-pointer ${
+              className={`absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/85 hover:bg-white backdrop-blur-md border border-border/60 shadow-sm flex items-center justify-center transition-all hover:scale-105 cursor-pointer ${
                 heartAnim ? 'anim-heart-pop' : ''
               }`}
             >
@@ -521,7 +533,7 @@ export default function ProductDetail() {
 
             {/* Image counter indicator */}
             {product.product_images.length > 1 && (
-              <div className="absolute bottom-4 left-4 z-10 bg-black/60 backdrop-blur-md text-white text-[10px] font-medium tracking-wider px-2.5 py-1 rounded-full select-none pointer-events-none">
+              <div className="absolute bottom-4 left-4 z-20 bg-black/60 backdrop-blur-md text-white text-[10px] font-medium tracking-wider px-2.5 py-1 rounded-full select-none pointer-events-none">
                 {activeImageIdx + 1} / {product.product_images.length}
               </div>
             )}
@@ -534,7 +546,7 @@ export default function ProductDetail() {
                 openLightbox(activeImageIdx);
               }}
               aria-label="Open fullscreen gallery"
-              className="absolute bottom-4 right-4 z-10 bg-white/85 hover:bg-white backdrop-blur-md border border-border/50 p-2 rounded-full text-text-secondary hover:text-text-primary transition-all shadow-xs cursor-pointer hover:scale-105"
+              className="absolute bottom-4 right-4 z-20 bg-white/85 hover:bg-white backdrop-blur-md border border-border/50 p-2 rounded-full text-text-secondary hover:text-text-primary transition-all shadow-xs cursor-pointer hover:scale-105"
             >
               <ZoomIn size={14} />
             </button>
@@ -548,7 +560,7 @@ export default function ProductDetail() {
                   key={img.id || img.url || idx}
                   type="button"
                   onClick={() => setActiveImageIdx(idx)}
-                  className={`w-16 sm:w-20 aspect-[3/4] rounded-md overflow-hidden border transition-all duration-150 flex-shrink-0 cursor-pointer ${
+                  className={`relative w-16 sm:w-20 aspect-[3/4] bg-neutral-50 rounded-md overflow-hidden border transition-all duration-150 flex-shrink-0 cursor-pointer ${
                     activeImageIdx === idx
                       ? 'border-[#00221A] ring-1 ring-[#00221A] opacity-100'
                       : 'border-border/70 opacity-60 hover:opacity-100'
@@ -557,10 +569,20 @@ export default function ProductDetail() {
                   <img
                     src={imgThumb(img.url)}
                     alt=""
+                    aria-hidden="true"
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover object-top"
+                    className={PRODUCT_CARD_BLUR_BG}
                   />
+                  <div className="absolute inset-0 z-10 p-0.5 flex items-center justify-center">
+                    <img
+                      src={imgThumb(img.url)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="max-h-full max-w-full w-auto h-auto object-contain object-center rounded-sm"
+                    />
+                  </div>
                 </button>
               ))}
             </div>
@@ -568,7 +590,7 @@ export default function ProductDetail() {
         </div>
 
         {/* RIGHT: Product Information & Configuration */}
-        <div className="lg:col-span-5 xl:col-span-5 flex flex-col space-y-6 pt-1">
+        <div className="lg:col-span-5 xl:col-span-5 flex flex-col space-y-6 pt-1 min-w-0">
           <div className="space-y-1.5">
             <p className="text-[10px] uppercase tracking-[0.25em] text-[#B8975A] font-bold">
               Zenphire
@@ -707,24 +729,36 @@ export default function ProductDetail() {
                 onClick={() => { setSelectedSize(''); setActiveImageIdx(0); }}
                 className="group product-card block bg-[#FAFAFA] border border-border/60 overflow-hidden"
               >
-                <div className={`${PRODUCT_CARD_IMAGE_ASPECT} w-full overflow-hidden relative`}>
+                <div className={`relative w-full ${PRODUCT_CARD_IMAGE_ASPECT} overflow-hidden rounded-md bg-neutral-50`}>
                   {rec.product_images?.[0]?.url ? (
-                    <img
-                      src={imgCard(rec.product_images[0].url)}
-                      alt={rec.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="card-img w-full h-full object-cover object-top block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
+                    <>
+                      <img
+                        src={imgCard(rec.product_images[0].url)}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        className={PRODUCT_CARD_BLUR_BG}
+                      />
+                      <div className="relative z-10 h-full w-full p-[3.5%] flex items-center justify-center">
+                        <img
+                          src={imgCard(rec.product_images[0].url)}
+                          alt={rec.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain object-center rounded-md block transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-105"
+                        />
+                      </div>
+                    </>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-bg-subtle">
+                    <div className="w-full h-full flex items-center justify-center bg-neutral-100">
                       <Image size={24} className="text-text-secondary/20" />
                     </div>
                   )}
                   <button
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWishlist(rec.id); }}
                     aria-label="Toggle Wishlist"
-                    className="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm border border-border/60 rounded-full z-10 shadow-xs"
+                    className="wishlist-btn absolute top-2.5 right-2.5 w-8 h-8 flex items-center justify-center bg-white/80 backdrop-blur-sm border border-border/60 rounded-full z-20 shadow-xs"
                   >
                     <Heart size={14} className={isWishlisted(rec.id) ? 'fill-sale stroke-sale' : 'stroke-text-primary'} />
                   </button>
@@ -774,12 +808,22 @@ export default function ProductDetail() {
                 <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border/60 bg-[#FAFAFA]">
                   <div className="flex items-center gap-3 min-w-0">
                     {product.product_images?.[0]?.url && (
-                      <div className="w-12 h-16 rounded-md overflow-hidden bg-bg-subtle flex-shrink-0 border border-border/60">
+                      <div className="relative w-12 aspect-[3/4] rounded-md overflow-hidden bg-neutral-50 flex-shrink-0 border border-border/60">
                         <img
                           src={imgThumb(product.product_images[0].url)}
-                          alt={product.name}
-                          className="w-full h-full object-cover object-top"
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          className={PRODUCT_CARD_BLUR_BG}
                         />
+                        <div className="absolute inset-0 z-10 p-0.5 flex items-center justify-center">
+                          <img
+                            src={imgThumb(product.product_images[0].url)}
+                            alt={product.name}
+                            loading="lazy"
+                            className="max-h-full max-w-full w-auto h-auto object-contain object-center rounded-sm"
+                          />
+                        </div>
                       </div>
                     )}
                     <div className="min-w-0">
@@ -1056,7 +1100,7 @@ export default function ProductDetail() {
 
               {/* Centered Image (Always visible in viewport without scrolling) */}
               <div
-                className="relative max-w-[90vw] max-h-[85vh] flex items-center justify-center"
+                className="relative w-full max-w-[92vw] md:max-w-[80vw] max-h-[90vh] flex items-center justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
                 {product.product_images[lightboxIdx]?.url ? (
@@ -1068,7 +1112,7 @@ export default function ProductDetail() {
                     transition={{ duration: DUR.base, ease: EASE_ENTER }}
                     src={imgHero(product.product_images[lightboxIdx].url)}
                     alt={`${product.name} — view ${lightboxIdx + 1}`}
-                    className="max-h-[85vh] max-w-[90vw] md:max-w-[70vw] object-contain select-none shadow-2xl"
+                    className="max-h-[90vh] max-w-full object-contain rounded-md select-none shadow-2xl"
                     draggable={false}
                   />
                 ) : (
@@ -1102,11 +1146,11 @@ export default function ProductDetail() {
                     <button
                       key={idx}
                       onClick={() => setLightboxIdx(idx)}
-                      className={`w-9 h-12 rounded overflow-hidden border transition-all ${
+                      className={`relative w-9 aspect-[3/4] bg-neutral-900 rounded overflow-hidden border transition-all ${
                         lightboxIdx === idx ? 'border-white opacity-100 scale-105' : 'border-white/30 opacity-50 hover:opacity-80'
                       }`}
                     >
-                      <img src={imgThumb(img.url)} alt="" className="w-full h-full object-cover" />
+                      <img src={imgThumb(img.url)} alt="" loading="lazy" className="relative z-10 h-full w-full object-contain object-center" />
                     </button>
                   ))}
                 </div>
