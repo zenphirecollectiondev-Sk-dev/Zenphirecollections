@@ -141,6 +141,8 @@ export function useCategoryProducts({
 
   // "__loading__" sentinel: categories not yet resolved — pause query
   const isAwaitingCategories = categoryIds?.[0] === "__loading__";
+  // "__empty__" sentinel: no matching category IDs — short-circuit to empty state
+  const isEmptyCategory = categoryIds?.[0] === "__empty__";
   // "__occasion_loading__" sentinel: occasion products not yet fetched — pause query
   const isAwaitingOccasion = productIds?.[0] === "__occasion_loading__";
   // The real IDs to pass to Supabase (null = fetch all)
@@ -157,8 +159,8 @@ export function useCategoryProducts({
       const raw = await fetchCategoryProducts(page, resolvedCategoryIds, resolvedProductIds);
       return raw.map(toGridProduct);
     },
-    // Disable the query entirely while categories/occasions are still loading
-    enabled: !isAwaitingCategories && !isAwaitingOccasion,
+    // Disable the query entirely while categories/occasions are still loading or empty
+    enabled: !isAwaitingCategories && !isAwaitingOccasion && !isEmptyCategory,
     // 3 minutes staleTime for all queries — cached data renders instantly on repeat visits,
     // a background re-fetch only runs if the data is actually stale
     staleTime: 3 * 60 * 1000,
@@ -191,6 +193,11 @@ export function useCategoryProducts({
   // While waiting for categories/occasions to resolve, show loading skeleton
   if (isAwaitingCategories || isAwaitingOccasion) {
     return { status: "loading" };
+  }
+
+  // No matching category IDs — return empty state without querying Supabase
+  if (isEmptyCategory) {
+    return { status: "empty" };
   }
 
   if (query.isError) {

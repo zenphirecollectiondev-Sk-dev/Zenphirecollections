@@ -225,6 +225,7 @@ export default function Admin() {
 
   // New Variant inputs inside form
   const [varSize, setVarSize] = useState('M');
+  const [bottomWearOverride, setBottomWearOverride] = useState<boolean | null>(null);
   const [varColor, setVarColor] = useState('White');
   const [varStock, setVarStock] = useState('20');
 
@@ -1560,7 +1561,7 @@ export default function Admin() {
     return String(nextNum).padStart(3, '0');
   };
 
-  const isPantsProduct = useMemo(() => {
+  const autoIsPantsProduct = useMemo(() => {
     const nameLower = prodName?.toLowerCase() || '';
     const slugLower = prodSlug?.toLowerCase() || '';
     if (nameLower.includes('pant') || nameLower.includes('trouser') || nameLower.includes('jeans') || slugLower.includes('pant') || slugLower.includes('trouser') || slugLower.includes('jeans')) {
@@ -1582,6 +1583,8 @@ export default function Admin() {
     }
     return false;
   }, [prodName, prodSlug, selectedParentCatId, newParentCatName, categories]);
+
+  const isPantsProduct = bottomWearOverride !== null ? bottomWearOverride : autoIsPantsProduct;
 
   const computedDresscode = useMemo(() => {
     for (const v of prodVariants) {
@@ -1934,6 +1937,7 @@ export default function Admin() {
   // Open Edit Product form
   const handleOpenEditProduct = (prod: Product) => {
     setEditingProduct(prod);
+    setBottomWearOverride(null);
     setProdName(prod.name);
     setProdSlug(prod.slug);
     setProdPrice(prod.base_price.toString());
@@ -1998,6 +2002,7 @@ export default function Admin() {
   // Open Add Product form
   const handleOpenAddProduct = () => {
     setEditingProduct(null);
+    setBottomWearOverride(null);
     setProdName('');
     setProdSlug('');
     setProdPrice('');
@@ -5569,20 +5574,34 @@ export default function Admin() {
               <form onSubmit={handleProductSubmit} className="space-y-6">
                 {/* Stepper indicators */}
                 <div className="flex gap-4 items-center border-b border-border pb-4 mb-4">
-                  <div className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${wizardStep === 1 ? 'text-accent font-black' : 'text-text-secondary'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setWizardStep(1)}
+                    className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors hover:text-accent ${wizardStep === 1 ? 'text-accent font-black' : 'text-text-secondary'}`}
+                  >
                     <span className={`w-5 h-5 flex items-center justify-center rounded-full text-[9px] ${wizardStep === 1 ? 'bg-accent text-white font-black' : 'bg-bg-subtle border border-border'}`}>1</span>
                     Product Type
-                  </div>
+                  </button>
                   <span className="text-border">/</span>
-                  <div className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${wizardStep === 2 ? 'text-accent font-black' : 'text-text-secondary'}`}>
+                  <button
+                    type="button"
+                    disabled={!selectedParentCatId && !newParentCatName.trim()}
+                    onClick={() => setWizardStep(2)}
+                    className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${!selectedParentCatId && !newParentCatName.trim() ? 'opacity-40 cursor-not-allowed text-text-secondary' : 'cursor-pointer hover:text-accent'} ${wizardStep === 2 ? 'text-accent font-black' : 'text-text-secondary'}`}
+                  >
                     <span className={`w-5 h-5 flex items-center justify-center rounded-full text-[9px] ${wizardStep === 2 ? 'bg-accent text-white font-black' : 'bg-bg-subtle border border-border'}`}>2</span>
                     Audience
-                  </div>
+                  </button>
                   <span className="text-border">/</span>
-                  <div className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${wizardStep === 3 ? 'text-accent font-black' : 'text-text-secondary'}`}>
+                  <button
+                    type="button"
+                    disabled={(!selectedParentCatId && !newParentCatName.trim()) || !selectedGender}
+                    onClick={() => setWizardStep(3)}
+                    className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${(!selectedParentCatId && !newParentCatName.trim()) || !selectedGender ? 'opacity-40 cursor-not-allowed text-text-secondary' : 'cursor-pointer hover:text-accent'} ${wizardStep === 3 ? 'text-accent font-black' : 'text-text-secondary'}`}
+                  >
                     <span className={`w-5 h-5 flex items-center justify-center rounded-full text-[9px] ${wizardStep === 3 ? 'bg-accent text-white font-black' : 'bg-bg-subtle border border-border'}`}>3</span>
                     Details
-                  </div>
+                  </button>
                 </div>
 
                 {/* Step 1: Product Type / Main Category */}
@@ -6127,13 +6146,28 @@ export default function Admin() {
 
                     {/* 6. Variant details (SKU inventory list) */}
                     <div className="border border-border p-4 bg-bg-subtle space-y-4">
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-text-primary">
-                          Product Variant Ledger
-                        </h4>
-                        <p className="text-[10px] text-text-secondary mt-0.5">
-                          Configure stock levels per size, color, and SKU.
-                        </p>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-text-primary">
+                            Product Variant Ledger
+                          </h4>
+                          <p className="text-[10px] text-text-secondary mt-0.5">
+                            Configure stock levels per size, color, and SKU.
+                          </p>
+                        </div>
+
+                        <label className="inline-flex items-center gap-2 cursor-pointer select-none bg-white border border-border px-2.5 py-1.5 rounded-sm">
+                          <input
+                            type="checkbox"
+                            checked={isPantsProduct}
+                            onChange={(e) => setBottomWearOverride(e.target.checked)}
+                            className="sr-only peer"
+                          />
+                          <span className="w-8 h-4 bg-neutral-200 peer-checked:bg-accent rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4" />
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-text-primary">
+                            Pant / Jeans / Bottom Wear (28–42)
+                          </span>
+                        </label>
                       </div>
 
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
