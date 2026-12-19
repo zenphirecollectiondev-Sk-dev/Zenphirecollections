@@ -50,7 +50,7 @@ interface ProductVariant {
   sku: string;
 }
 
-const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'XXXL', 'FREE SIZE', 'FS', '28', '30', '32', '34', '36', '38', '40', '42'];
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'XXXL', 'FREE SIZE', 'FS', '26', '28', '30', '32', '34', '36', '38', '40', '42'];
 
 const sortVariants = (variants: ProductVariant[]): ProductVariant[] => {
   return [...variants].sort((a, b) => {
@@ -1619,7 +1619,7 @@ export default function Admin() {
   // Adjust default variant size when category switches between pants and other clothing
   useEffect(() => {
     if (isPantsProduct) {
-      if (!['28', '30', '32', '34', '36', '38', '40', '42', 'Free Size', 'FREE SIZE', 'FS'].includes(varSize)) {
+      if (!['26', '28', '30', '32', '34', '36', '38', '40', '42', 'Free Size', 'FREE SIZE', 'FS'].includes(varSize)) {
         setVarSize('30');
       }
     } else {
@@ -6165,7 +6165,7 @@ export default function Admin() {
                           />
                           <span className="w-8 h-4 bg-neutral-200 peer-checked:bg-accent rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4" />
                           <span className="text-[10px] font-bold uppercase tracking-wider text-text-primary">
-                            Pant / Jeans / Bottom Wear (28–42)
+                            Pant / Jeans / Bottom Wear (26–42)
                           </span>
                         </label>
                       </div>
@@ -6182,6 +6182,7 @@ export default function Admin() {
                           >
                             {isPantsProduct ? (
                               <>
+                                <option value="26">26</option>
                                 <option value="28">28</option>
                                 <option value="30">30</option>
                                 <option value="32">32</option>

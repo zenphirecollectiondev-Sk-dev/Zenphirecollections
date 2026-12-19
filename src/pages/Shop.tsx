@@ -19,9 +19,10 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { DUR, EASE, EASE_ENTER } from "../lib/motion";
 import { usePageSEO } from "../hooks/usePageSEO";
 import { PRODUCT_CARD_IMAGE_ASPECT, PRODUCT_CARD_BLUR_BG } from "../config/productCard";
+import { resolveCategoryIds } from "../lib/productFilters";
 
 // Standard order for sorting size labels
-const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "28", "30", "32", "34", "36", "38", "40", "42"];
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "26", "28", "30", "32", "34", "36", "38", "40", "42"];
 
 // --- Image card with proper loading / error states ---------------------------
 
@@ -510,75 +511,17 @@ export default function Shop() {
     };
   }, [isMobileFilterOpen]);
 
-  // -- Resolve active category IDs for the hook -------------------------------
-  // If categories haven't loaded yet and a specific category is requested,
-  // return a sentinel array so the hook stays in "loading" state
-  // rather than fetching all products with no filter.
-  const activeCategoryIds = useMemo(() => {
-    if (activeCategory === "all" && activeGender === "all") return null;
-    if (!categoriesReady) return ["__loading__"];
-
-    let validCatIds: string[] = [];
-
-    if (activeGender !== "all") {
-      // Admin stores gender as child categories named "Male"/"Female"/"Unisex"
-      // with slugs like "shirts-male". There is NO top-level "men"/"women" slug.
-      const genderName = activeGender.toLowerCase(); // "male" | "female" | "unisex"
-      validCatIds = categories
-        .filter((c: any) => c.parent_category_id && c.name.toLowerCase() === genderName)
-        .map((c: any) => c.id);
-      if (validCatIds.length === 0) return ["__empty__"];
-    }
-
-    if (activeCategory === "all") {
-      return validCatIds.length > 0 ? validCatIds : null;
-    }
-
-    let cat = categories.find((c: any) => c.slug === activeCategory);
-    if (!cat) {
-      if (activeCategory === "trousers") cat = categories.find((c: any) => c.slug === "pants");
-      else if (activeCategory === "crop-tops") cat = categories.find((c: any) => c.slug === "crop-top");
-      else if (
-        activeCategory === "tshirt-and-tops" ||
-        activeCategory === "tshirt" ||
-        activeCategory === "tshirts"
-      )
-        cat = categories.find((c: any) => c.slug === "t-shirts");
-      else if (activeCategory === "dresses")
-        cat = categories.find((c: any) => c.slug === "dress" || c.slug === "dresses");
-    }
-
-    // Flexible slug / singular / plural fallback
-    if (!cat) {
-      const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-      const activeNorm = norm(activeCategory);
-      cat = categories.find((c: any) => {
-        const catSlugNorm = norm(c.slug || '');
-        const catNameNorm = norm(c.name || '');
-        return (
-          catSlugNorm === activeNorm ||
-          catNameNorm === activeNorm ||
-          catSlugNorm + 's' === activeNorm ||
-          catSlugNorm === activeNorm + 's' ||
-          catNameNorm + 's' === activeNorm ||
-          catNameNorm === activeNorm + 's'
-        );
-      });
-    }
-
-    if (!cat) return null;
-
-    const catFamilyIds = categories
-      .filter((c: any) => c.id === cat.id || c.parent_category_id === cat.id)
-      .map((c: any) => c.id);
-
-    if (activeGender !== "all") {
-      const intersected = catFamilyIds.filter(id => validCatIds.includes(id));
-      return intersected.length > 0 ? intersected : ["__empty__"];
-    }
-
-    return catFamilyIds.length > 0 ? catFamilyIds : null;
-  }, [activeCategory, activeGender, categories, categoriesReady]);
+  // -- Resolve active category IDs via shared helper -------------------------
+  const activeCategoryIds = useMemo(
+    () =>
+      resolveCategoryIds({
+        activeCategory,
+        activeGender,
+        categories,
+        categoriesReady,
+      }),
+    [activeCategory, activeGender, categories, categoriesReady]
+  );
 
   // Reset to page 0 and clear size selection whenever category or gender changes
   useEffect(() => {
@@ -619,8 +562,9 @@ export default function Shop() {
     setUserMaxPrice(price);
   };
 
-  // 3. Fetch product filter assignments whenever queryState changes
+  // 3. Fetch product filter assignments whenever queryState changes (race-safe)
   useEffect(() => {
+    let cancelled = false;
     if (queryState.status !== 'success') {
       setProductFilterValues({});
       return;
@@ -636,6 +580,7 @@ export default function Shop() {
       .select('product_id, filter_option_id')
       .in('product_id', pids)
       .then(({ data, error }: any) => {
+        if (cancelled) return;
         if (!error && data) {
           const map: Record<string, string[]> = {};
           data.forEach((row: any) => {
@@ -645,8 +590,27 @@ export default function Shop() {
           setProductFilterValues(map);
         }
       })
-      .catch((err: any) => console.warn('Product filter values error:', err));
+      .catch((err: any) => {
+        if (!cancelled) console.warn('Product filter values error:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [queryState]);
+
+  // Prune hidden dynamic filters when gender/category scope changes
+  useEffect(() => {
+    const visibleIds = new Set(visibleDynamicFilters.map((f: any) => f.id));
+    setSelectedDynamicFilters((prev) => {
+      const keys = Object.keys(prev);
+      if (keys.every((k) => visibleIds.has(k))) return prev;
+      const next: Record<string, string[]> = {};
+      keys.forEach((k) => {
+        if (visibleIds.has(k)) next[k] = prev[k];
+      });
+      return next;
+    });
+  }, [visibleDynamicFilters]);
 
   const filteredProducts = useMemo((): GridProduct[] => {
     if (queryState.status !== "success") return [];
@@ -776,6 +740,7 @@ export default function Shop() {
     (selectedSizes.length > 0 ? selectedSizes.length : 0) +
     (activeCategory !== "all" ? 1 : 0) +
     (activeGender !== "all" ? 1 : 0) +
+    (activeOccasion ? 1 : 0) +
     (isPriceFiltered ? 1 : 0) +
     dynamicFilterCount;
 
