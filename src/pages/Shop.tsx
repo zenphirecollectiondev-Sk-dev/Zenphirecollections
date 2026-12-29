@@ -443,7 +443,6 @@ export default function Shop() {
   // -- Dynamic Product Filters (configured in Admin) -------------------------
   const [allProductFilters, setAllProductFilters] = useState<any[]>([]);
   const [selectedDynamicFilters, setSelectedDynamicFilters] = useState<Record<string, string[]>>({});
-  const [productFilterValues, setProductFilterValues] = useState<Record<string, string[]>>({});
 
   // 1. Fetch active product filters on mount
   useEffect(() => {
@@ -529,10 +528,24 @@ export default function Shop() {
     setSelectedSizes([]);
   }, [activeCategoryIds, activeOccasion, activeGender]);
 
-  // -- Data from hook (TanStack Query) --------------------------------------
+  const selectedFilterOptionIds = useMemo(
+    () => Object.values(selectedDynamicFilters).flat(),
+    [selectedDynamicFilters]
+  );
+
+  // Reset to page 0 whenever any filter or sort changes
+  useEffect(() => {
+    setPage(0);
+  }, [selectedSizes, userMaxPrice, selectedFilterOptionIds, sortBy]);
+
+  // -- Data from hook (TanStack Query + Supabase RPC) -----------------------
   const queryState = useCategoryProducts({
     categoryIds: activeCategoryIds,
     productIds: occasionProductIds,
+    sizes: selectedSizes,
+    maxPrice: userMaxPrice,
+    filterOptionIds: selectedFilterOptionIds,
+    sortBy,
     page,
   });
 
@@ -562,42 +575,6 @@ export default function Shop() {
     setUserMaxPrice(price);
   };
 
-  // 3. Fetch product filter assignments whenever queryState changes (race-safe)
-  useEffect(() => {
-    let cancelled = false;
-    if (queryState.status !== 'success') {
-      setProductFilterValues({});
-      return;
-    }
-    const products = queryState.products;
-    if (products.length === 0) {
-      setProductFilterValues({});
-      return;
-    }
-    const pids = products.map(p => p.id);
-    (supabase as any)
-      .from('product_filter_values')
-      .select('product_id, filter_option_id')
-      .in('product_id', pids)
-      .then(({ data, error }: any) => {
-        if (cancelled) return;
-        if (!error && data) {
-          const map: Record<string, string[]> = {};
-          data.forEach((row: any) => {
-            if (!map[row.product_id]) map[row.product_id] = [];
-            map[row.product_id].push(row.filter_option_id);
-          });
-          setProductFilterValues(map);
-        }
-      })
-      .catch((err: any) => {
-        if (!cancelled) console.warn('Product filter values error:', err);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [queryState]);
-
   // Prune hidden dynamic filters when gender/category scope changes
   useEffect(() => {
     const visibleIds = new Set(visibleDynamicFilters.map((f: any) => f.id));
@@ -614,27 +591,8 @@ export default function Shop() {
 
   const filteredProducts = useMemo((): GridProduct[] => {
     if (queryState.status !== "success") return [];
-    let result = [...queryState.products];
-    result = result.filter((p) => p.base_price <= maxPrice);
-    if (selectedSizes.length > 0) {
-      // Keep products that have at least one selected size in stock
-      result = result.filter((p) =>
-        selectedSizes.some((s) => p.availableSizes.includes(s))
-      );
-    }
-    // Dynamic DB filters filtering
-    Object.entries(selectedDynamicFilters).forEach(([_, optIds]) => {
-      if (optIds.length > 0) {
-        result = result.filter(p => {
-          const assigned = productFilterValues[p.id] || [];
-          return optIds.some(id => assigned.includes(id));
-        });
-      }
-    });
-    if (sortBy === "price-asc") result.sort((a, b) => a.base_price - b.base_price);
-    else if (sortBy === "price-desc") result.sort((a, b) => b.base_price - a.base_price);
-    return result;
-  }, [queryState, maxPrice, sortBy, selectedSizes, selectedDynamicFilters, productFilterValues]);
+    return queryState.products;
+  }, [queryState]);
 
   // -- Sane page title -------------------------------------------------------
   const pageTitle = shopTitle;
@@ -745,9 +703,9 @@ export default function Shop() {
     dynamicFilterCount;
 
   const resultCount =
-    queryState.status === "success" ? filteredProducts.length : null;
+    queryState.status === "success" ? queryState.totalCount : null;
   const hasMore =
-    queryState.status === "success" && queryState.totalFetched === PAGE_SIZE;
+    queryState.status === "success" && (page + 1) * PAGE_SIZE < queryState.totalCount;
 
   // -- Render ----------------------------------------------------------------
   return (

@@ -45,7 +45,7 @@ export type CategoryQueryStatus =
   | { status: "slow" }
   | { status: "error"; error: Error; retry: () => void }
   | { status: "empty" }
-  | { status: "success"; products: GridProduct[]; totalFetched: number };
+  | { status: "success"; products: GridProduct[]; totalFetched: number; totalCount: number };
 
 // --- Internal Types -----------------------------------------------------------
 interface RawVariant { stock_qty: number; size: string | null; }
@@ -66,31 +66,56 @@ async function fetchCategoryProducts(
   page: number,
   categoryIds: string[] | null,
   productIds: string[] | null,
-): Promise<RawProduct[]> {
+  sizes: string[],
+  maxPrice: number | null,
+  filterOptionIds: string[],
+  sortBy: string,
+): Promise<{ products: RawProduct[]; totalCount: number }> {
   const from = page * PAGE_SIZE;
-  const to = from + PAGE_SIZE - 1;
 
-  let q = supabase
+  const { data: rpcData, error: rpcError } = await (supabase as any).rpc(
+    "get_filtered_products",
+    {
+      p_category_ids: categoryIds && categoryIds.length > 0 ? categoryIds : null,
+      p_product_ids: productIds && productIds.length > 0 ? productIds : null,
+      p_sizes: sizes.length > 0 ? sizes : null,
+      p_max_price: maxPrice,
+      p_filter_option_ids: filterOptionIds.length > 0 ? filterOptionIds : null,
+      p_sort: sortBy || "newest",
+      p_limit: PAGE_SIZE,
+      p_offset: from,
+    }
+  );
+
+  if (rpcError) throw new Error(rpcError.message);
+
+  const rows = (rpcData ?? []) as { id: string; total_count: number }[];
+  if (rows.length === 0) {
+    return { products: [], totalCount: 0 };
+  }
+
+  const totalCount = Number(rows[0].total_count ?? rows.length);
+  const orderedIds = rows.map((r) => r.id);
+
+  const { data, error } = await supabase
     .from("products")
     .select(
       `id, name, slug, base_price, category_id,
        product_images ( url, sort_order ),
        product_variants ( stock_qty, size )`
     )
-    .eq("is_active", true)
-    .order("created_at", { ascending: false })
-    .range(from, to);
+    .in("id", orderedIds);
 
-  // Occasion filter: restrict by specific product IDs
-  if (productIds && productIds.length > 0) {
-    q = q.in("id", productIds);
-  } else if (categoryIds && categoryIds.length > 0) {
-    q = q.in("category_id", categoryIds);
-  }
-
-  const { data, error } = await q;
   if (error) throw new Error(error.message);
-  return (data ?? []) as RawProduct[];
+
+  const byId = new Map<string, RawProduct>(
+    ((data ?? []) as RawProduct[]).map((p) => [p.id, p])
+  );
+  const orderedProducts = orderedIds
+    .map((id) => byId.get(id))
+    .filter((p): p is RawProduct => Boolean(p));
+
+  return { products: orderedProducts, totalCount };
 }
 
 // --- Data Transform -----------------------------------------------------------
@@ -128,12 +153,20 @@ interface UseCategoryProductsOptions {
   /** Specific product IDs to filter on (used by occasion filter).
    *  When provided, overrides categoryIds. Sentinel ["__occasion_loading__"] pauses query. */
   productIds?: string[] | null;
+  sizes?: string[];
+  maxPrice?: number | null;
+  filterOptionIds?: string[];
+  sortBy?: string;
   page: number;
 }
 
 export function useCategoryProducts({
   categoryIds,
   productIds,
+  sizes = [],
+  maxPrice = null,
+  filterOptionIds = [],
+  sortBy = "newest",
   page,
 }: UseCategoryProductsOptions): CategoryQueryStatus {
   const [isSlow, setIsSlow] = useState(false);
@@ -153,11 +186,27 @@ export function useCategoryProducts({
     ? `pids:${resolvedProductIds.join(',')}`
     : resolvedCategoryIds ? resolvedCategoryIds.join(',') : "all";
 
-  const query = useQuery<GridProduct[], Error>({
-    queryKey: ["category-products", queryKeyStr, page],
+  const query = useQuery<{ products: GridProduct[]; totalCount: number }, Error>({
+    queryKey: [
+      "category-products",
+      queryKeyStr,
+      sizes.join(','),
+      maxPrice ?? 'all',
+      filterOptionIds.join(','),
+      sortBy,
+      page,
+    ],
     queryFn: async () => {
-      const raw = await fetchCategoryProducts(page, resolvedCategoryIds, resolvedProductIds);
-      return raw.map(toGridProduct);
+      const { products: raw, totalCount } = await fetchCategoryProducts(
+        page,
+        resolvedCategoryIds,
+        resolvedProductIds,
+        sizes,
+        maxPrice,
+        filterOptionIds,
+        sortBy
+      );
+      return { products: raw.map(toGridProduct), totalCount };
     },
     // Disable the query entirely while categories/occasions are still loading or empty
     enabled: !isAwaitingCategories && !isAwaitingOccasion && !isEmptyCategory,
@@ -208,10 +257,11 @@ export function useCategoryProducts({
     return isSlow ? { status: "slow" } : { status: "loading" };
   }
 
-  const products = query.data ?? [];
+  const products = query.data?.products ?? [];
+  const totalCount = query.data?.totalCount ?? 0;
   if (products.length === 0 && !query.isFetching) {
     return { status: "empty" };
   }
 
-  return { status: "success", products, totalFetched: products.length };
+  return { status: "success", products, totalFetched: products.length, totalCount };
 }
