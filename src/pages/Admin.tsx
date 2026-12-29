@@ -1613,8 +1613,11 @@ export default function Admin() {
   const computedSku = useMemo(() => {
     const catNameStr = newParentCatName.trim() || categories.find(c => c.id === selectedParentCatId)?.name || '';
     const catCode = getCategoryCode(catNameStr);
-    return `ZP-${catCode}-${computedDresscode}-${varSize}`;
-  }, [selectedParentCatId, newParentCatName, categories, computedDresscode, varSize]);
+    const colorCode = varColor.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return colorCode
+      ? `ZP-${catCode}-${computedDresscode}-${varSize}-${colorCode}`
+      : `ZP-${catCode}-${computedDresscode}-${varSize}`;
+  }, [selectedParentCatId, newParentCatName, categories, computedDresscode, varSize, varColor]);
 
   // Adjust default variant size when category switches between pants and other clothing
   useEffect(() => {
