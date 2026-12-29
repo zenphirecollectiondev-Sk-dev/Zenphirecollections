@@ -7,6 +7,6 @@ export const INSTAGRAM_HANDLE = "@zenphire_collections";
 export const ADDRESS_LINES = [
   "Zenphire Collections",
   "2nd Floor, Shop No. 273",
-  "Abdul Kani Market, PS Park",
+  "Abdul Kani Mall, PS Park",
   "Erode, Tamil Nadu – 638001"
 ];
